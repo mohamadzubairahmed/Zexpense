@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#064e3b">
+<title>Expense Tracker — Made by Zubeir</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:{emerald:{950:'#022c22'}}}}}
+</script>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{font-family:Inter,sans-serif;background:#071713;color:#e5eee9}
+.glass{background:rgba(15,35,28,.82);border:1px solid rgba(148,163,184,.13);backdrop-filter:blur(18px)}
+.panel{background:#10251e;border:1px solid rgba(148,163,184,.12)}
+.field{width:100%;background:#091a14;border:1px solid #294438;border-radius:12px;padding:12px 14px;color:#e5eee9;outline:none;transition:.2s}
+.field:focus{border-color:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.12)}
+.btn{border-radius:12px;padding:11px 15px;font-weight:600;transition:transform .18s,background .18s,opacity .18s}
+.btn:active{transform:scale(.97)}.btn-primary{background:#10b981;color:#04271d}.btn-primary:hover{background:#34d399}
+.btn-muted{background:#1a3429;color:#d1e7dc}.btn-muted:hover{background:#254738}
+.pill{border:1px solid rgba(148,163,184,.17);background:#142a21;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:600}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70;opacity:0;pointer-events:none;transition:opacity .22s}
+.modal-backdrop.open{opacity:1;pointer-events:auto}.modal{width:min(100%,540px);max-height:88vh;overflow:auto;transform:translateY(16px) scale(.98);transition:transform .22s}
+.modal-backdrop.open .modal{transform:translateY(0) scale(1)}
+.toast{animation:toastIn .25s ease,toastOut .3s ease 2.8s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes toastOut{to{opacity:0;transform:translateY(-8px)}}
+.tx{animation:rise .28s ease both}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.tx.removing{animation:remove .25s ease forwards}@keyframes remove{to{opacity:0;transform:translateX(45px);height:0;margin:0;padding:0}}
+.splash{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 35%,#0c6147 0,#063d2e 38%,#031d16 100%);display:flex;align-items:center;justify-content:center;transition:opacity .6s,visibility .6s}
+.splash.hide{opacity:0;visibility:hidden;pointer-events:none}.mark{width:68px;height:68px;border:1px solid rgba(167,243,208,.5);border-radius:22px;display:grid;place-items:center;box-shadow:0 0 50px rgba(52,211,153,.22);animation:float 2s ease-in-out infinite}
+.mark-inner{width:28px;height:28px;border:7px solid #6ee7b7;border-right-color:transparent;border-radius:50%;transform:rotate(-35deg);animation:spin 2.2s linear infinite}
+@keyframes float{50%{transform:translateY(-7px)}}@keyframes spin{to{transform:rotate(325deg)}}
+.progress{height:4px;background:#174b39;border-radius:9px;overflow:hidden}.progress>span{display:block;height:100%;width:0;background:#6ee7b7;animation:load 2.25s ease forwards}@keyframes load{to{width:100%}}
+.balance-number{font-variant-numeric:tabular-nums;letter-spacing:-.055em}
+.chat-bubble{max-width:88%;padding:11px 13px;border-radius:14px;font-size:13px;line-height:1.55}
+.chat-user{margin-left:auto;background:#0f8b65;color:white;border-bottom-right-radius:4px}
+.chat-bot{background:#1b352a;color:#dcece3;border-bottom-left-radius:4px}
+.method-cash{color:#fcd34d;background:#3c3015}.method-gpay{color:#93c5fd;background:#172d4b}.method-phonepe{color:#d8b4fe;background:#33204b}.method-fampay{color:#f9a8d4;background:#452039}.method-super{color:#6ee7b7;background:#123c2e}.method-bank{color:#cbd5e1;background:#293746}.method-other{color:#a7f3d0;background:#1b3a30}
+@media(min-width:768px){.main-grid{grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr)}}
+</style>
+</head>
+<body class="min-h-screen">
+<div id="splash" class="splash">
+ <div class="w-full max-w-sm px-7 text-center">
+  <div class="mark mx-auto mb-7"><div class="mark-inner"></div></div>
+  <p class="text-emerald-200 text-xs font-semibold tracking-[.28em] uppercase mb-3">Personal finance</p>
+  <h1 class="text-4xl font-extrabold tracking-tight text-white">Expense Tracker</h1>
+  <p class="text-emerald-100/70 mt-3 text-sm">Made by Zubeir</p>
+  <div class="progress mt-9"><span></span></div>
+  <p class="text-emerald-100/50 text-xs mt-3">Preparing your workspace</p>
+  <button id="enterBtn" class="btn btn-primary mt-7 w-full opacity-0 pointer-events-none transition-opacity">Enter App</button>
+ </div>
+</div>
+
+<div id="app" class="min-h-screen opacity-0 transition-opacity duration-500">
+ <header class="sticky top-0 z-30 border-b border-white/5 bg-[#071713]/90 backdrop-blur-xl">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+   <div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/20 grid place-items-center"><span class="text-emerald-300 font-extrabold">ET</span></div><div><div class="font-bold tracking-tight">Expense Tracker</div><div class="text-[10px] text-emerald-200/50">PERSONAL FINANCE</div></div></div>
+   <div class="flex items-center gap-2"><button id="introBtn" class="btn btn-muted text-xs !px-3 !py-2">Intro</button><button id="backupBtn" class="btn btn-muted text-xs !px-3 !py-2">Backup</button><button id="coachBtn" class="btn btn-primary text-xs !px-3 !py-2">Ask Coach</button></div>
+  </div>
+ </header>
+ <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+  <section class="rounded-3xl p-5 sm:p-7 mb-6 overflow-hidden relative" style="background:linear-gradient(125deg,#07543d,#0b392d 58%,#10251e);border:1px solid rgba(110,231,183,.18)">
+   <div class="absolute -right-10 -top-24 w-64 h-64 rounded-full border border-emerald-200/10"></div><div class="absolute right-10 -bottom-32 w-64 h-64 rounded-full border border-emerald-200/10"></div>
+   <div class="relative">
+    <div class="flex flex-wrap justify-between gap-3 items-start"><div><p class="text-emerald-100/70 text-sm">Net balance</p><div id="netBalance" class="balance-number text-4xl sm:text-5xl font-extrabold mt-2">₹0.00</div><p id="balanceHint" class="text-emerald-100/60 text-xs mt-2">Income minus expenses</p></div><div class="pill !bg-black/10 !border-emerald-100/20 text-emerald-50"><span id="entryCount">0</span> entries</div></div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-7">
+     <div class="rounded-2xl bg-black/10 border border-white/10 p-3"><p class="text-emerald-100/60 text-xs">Total income</p><p id="totalIncome" class="text-xl font-bold mt-1">₹0.00</p></div>
+     <div class="rounded-2xl bg-black/10 border border-white/10 p-3"><p class="text-emerald-100/60 text-xs">Total spent</p><p id="totalSpent" class="text-xl font-bold mt-1">₹0.00</p></div>
+     <div class="rounded-2xl bg-black/10 border border-white/10 p-3 col-span-2 sm:col-span-1"><p class="text-emerald-100/60 text-xs">Savings rate</p><p id="savingsRate" class="text-xl font-bold mt-1">—</p></div>
+    </div>
+    <div class="mt-5"><p class="text-[11px] uppercase tracking-wider text-emerald-100/60 mb-2">Paid From · tap to filter</p><div id="methodChips" class="flex flex-wrap gap-2"></div></div>
+   </div>
+  </section>
+
+  <div class="main-grid grid gap-6">
+   <section class="space-y-6">
+    <div class="panel rounded-2xl p-5 sm:p-6">
+     <div class="flex items-center justify-between gap-3 mb-5"><div><h2 class="font-bold text-lg">Add transaction</h2><p class="text-xs text-slate-400 mt-1">Record money in or money out</p></div><div class="flex rounded-xl bg-[#091a14] p-1"><button id="expenseTab" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-500 text-[#04271d]">Expense</button><button id="incomeTab" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-400">Income</button></div></div>
+     <form id="transactionForm" class="space-y-4">
+      <div><label class="text-xs text-slate-400 block mb-2">Description</label><input id="description" class="field" placeholder="e.g. Lunch, monthly salary" maxlength="70" required></div>
+      <div class="grid sm:grid-cols-2 gap-4">
+       <div><label class="text-xs text-slate-400 block mb-2">Amount (₹)</label><input id="amount" class="field" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
+       <div><label class="text-xs text-slate-400 block mb-2">Paid From</label><select id="method" class="field"><option>Cash</option><option>Google Pay</option><option>PhonePe</option><option>FamPay</option><option>Super Money</option><option>Card / Bank</option><option>Other</option></select></div>
+      </div>
+      <div><div class="flex items-center justify-between mb-2"><label class="text-xs text-slate-400">Category</label><button type="button" id="customCatBtn" class="text-xs font-semibold text-emerald-300 hover:text-emerald-200">+ Custom</button></div><select id="category" class="field"></select></div>
+      <button class="btn btn-primary w-full" type="submit">Add expense</button>
+     </form>
+    </div>
+    <div class="panel rounded-2xl p-5 sm:p-6">
+     <div class="flex items-center justify-between mb-4"><div><h2 class="font-bold">Quick log</h2><p class="text-xs text-slate-400 mt-1">One tap to add a regular expense</p></div><span class="text-[10px] uppercase tracking-wider text-slate-500">Shortcuts</span></div>
+     <div class="grid sm:grid-cols-3 gap-3">
+      <button class="quick-tile text-left rounded-xl p-3 bg-[#0a1d16] border border-white/5 hover:border-emerald-400/40 transition" data-desc="Tea / Coffee" data-amount="30" data-method="Cash" data-category="Food"><span class="text-xs text-slate-400">FD · Cash</span><p class="font-semibold mt-1">Tea / Coffee</p><p class="text-emerald-300 text-sm mt-1">₹30</p></button>
+      <button class="quick-tile text-left rounded-xl p-3 bg-[#0a1d16] border border-white/5 hover:border-emerald-400/40 transition" data-desc="Metro / Auto" data-amount="60" data-method="Google Pay" data-category="Transport"><span class="text-xs text-slate-400">TR · Google Pay</span><p class="font-semibold mt-1">Metro / Auto</p><p class="text-emerald-300 text-sm mt-1">₹60</p></button>
+      <button class="quick-tile text-left rounded-xl p-3 bg-[#0a1d16] border border-white/5 hover:border-emerald-400/40 transition" data-desc="Lunch / Meal" data-amount="150" data-method="PhonePe" data-category="Food"><span class="text-xs text-slate-400">FD · PhonePe</span><p class="font-semibold mt-1">Lunch / Meal</p><p class="text-emerald-300 text-sm mt-1">₹150</p></button>
+     </div>
+    </div>
+   </section>
+
+   <section class="panel rounded-2xl p-5 sm:p-6 min-w-0">
+    <div class="flex flex-wrap items-start justify-between gap-3 mb-4"><div><h2 class="font-bold text-lg">Transactions</h2><p id="visibleCount" class="text-xs text-slate-400 mt-1">0 records</p></div><button id="clearBtn" class="text-xs text-rose-300 hover:text-rose-200 font-semibold">Clear all</button></div>
+    <div class="space-y-3 mb-4">
+     <input id="searchInput" class="field !py-2.5 text-sm" placeholder="Search description or category…">
+     <div class="grid grid-cols-2 gap-2"><select id="typeFilter" class="field !py-2.5 text-xs"><option value="All">All types</option><option value="Expense">Expenses</option><option value="Income">Income</option></select><select id="methodFilter" class="field !py-2.5 text-xs"><option value="All">All methods</option><option>Cash</option><option>Google Pay</option><option>PhonePe</option><option>FamPay</option><option>Super Money</option><option>Card / Bank</option><option>Other</option></select></div>
+     <button id="resetFilters" class="text-xs text-emerald-300 hover:text-emerald-200 text-left">Reset filters</button>
+    </div>
+    <div id="transactionList" class="space-y-2"></div>
+    <div id="emptyState" class="hidden text-center py-12"><div class="w-12 h-12 rounded-2xl bg-emerald-500/10 mx-auto grid place-items-center text-emerald-300 font-bold">ET</div><p class="font-semibold mt-4">No transactions found</p><p class="text-xs text-slate-500 mt-1">Add a transaction or change your filters.</p></div>
+   </section>
+  </div>
+  <footer class="text-center text-[11px] text-slate-600 py-8">Expense Tracker · Made by Zubeir · Your data stays in this browser</footer>
+ </main>
+</div>
+
+<!-- Modal shell -->
+<div id="modalBackdrop" class="modal-backdrop" aria-hidden="true"><div id="modalContent" class="modal glass rounded-2xl p-5 sm:p-6"></div></div>
+<div id="toastHost" class="fixed bottom-5 right-4 z-[120] space-y-2"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const METHODS=['Cash','Google Pay','PhonePe','FamPay','Super Money','Card / Bank','Other'];
+const PRESETS=['Food','Transport','Shopping','Bills','Entertainment','Salary','Freelance','Other'];
+const BADGES={Food:'FD',Transport:'TR',Shopping:'SH',Bills:'BL',Entertainment:'EN',Salary:'SA',Freelance:'FR',Other:'OT'};
+const METHOD_CLASS={'Cash':'method-cash','Google Pay':'method-gpay','PhonePe':'method-phonepe','FamPay':'method-fampay','Super Money':'method-super','Card / Bank':'method-bank','Other':'method-other'};
+let transactions=[],customCategories=[],entryType='Expense',activeMethod='All',chatHistory=[];
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const safe=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function save(){try{localStorage.setItem('zubeir_expense_tracker_v1',JSON.stringify({transactions,customCategories}));}catch(e){toast('Could not save. Browser storage may be full.','error');}}
+function load(){try{const raw=localStorage.getItem('zubeir_expense_tracker_v1');if(raw){const d=JSON.parse(raw);transactions=Array.isArray(d.transactions)?d.transactions.filter(validTx):[];customCategories=Array.isArray(d.customCategories)?d.customCategories.filter(x=>typeof x==='string'&&x.trim()).slice(0,50):[];}}catch(e){transactions=[];customCategories=[];toast('Saved data could not be read. Started with an empty tracker.','error');}}
+function validTx(t){return t&&typeof t.id==='string'&&['Income','Expense'].includes(t.type)&&Number.isFinite(Number(t.amount))&&Number(t.amount)>0&&typeof t.description==='string';}
+function toast(message,type='success'){const el=document.createElement('div');el.className='toast glass rounded-xl px-4 py-3 text-sm shadow-xl '+(type==='error'?'text-rose-200':'text-emerald-100');el.textContent=message;$('toastHost').appendChild(el);setTimeout(()=>el.remove(),3300);}
+function categories(){return [...PRESETS,...customCategories];}
+function renderCategories(){const sel=$('category'),old=sel.value;sel.innerHTML=categories().map(c=>`<option>${safe(c)}</option>`).join('');if(categories().includes(old))sel.value=old;}
+function setType(type){entryType=type;const exp=type==='Expense';$('expenseTab').className='px-4 py-2 rounded-lg text-sm font-semibold '+(exp?'bg-emerald-500 text-[#04271d]':'text-slate-400');$('incomeTab').className='px-4 py-2 rounded-lg text-sm font-semibold '+(!exp?'bg-emerald-500 text-[#04271d]':'text-slate-400');$('transactionForm').querySelector('button[type=submit]').textContent='Add '+type.toLowerCase();if(!exp&&['Food','Transport','Shopping','Bills','Entertainment'].includes($('category').value))$('category').value='Salary';}
+function totals(list=transactions){const income=list.filter(t=>t.type==='Income').reduce((a,t)=>a+Number(t.amount),0),spent=list.filter(t=>t.type==='Expense').reduce((a,t)=>a+Number(t.amount),0);return{income,spent,net:income-spent};}
+function animateValue(el,target){const start=Number(el.dataset.value||0),end=target,duration=450,t0=performance.now();function tick(now){const p=Math.min(1,(now-t0)/duration),v=start+(end-start)*(1-Math.pow(1-p,3));el.textContent=money(v);if(p<1)requestAnimationFrame(tick);else el.dataset.value=String(end);}requestAnimationFrame(tick);}
+function renderSummary(){const t=totals();animateValue($('netBalance'),t.net);animateValue($('totalIncome'),t.income);animateValue($('totalSpent'),t.spent);$('entryCount').textContent=transactions.length;$('savingsRate').textContent=t.income?((t.net/t.income)*100).toFixed(1)+'%':'—';$('balanceHint').textContent=t.net>=0?'You are currently in a positive balance':'Your expenses are higher than your income';const methods=METHODS.map(m=>({m,total:transactions.filter(t=>t.method===m).reduce((a,t)=>a+(t.type==='Income'?1:-1)*Number(t.amount),0),count:transactions.filter(t=>t.method===m).length}));$('methodChips').innerHTML=methods.filter(x=>x.count).map(x=>`<button data-method-chip="${safe(x.m)}" class="pill ${activeMethod===x.m?'!bg-emerald-400 !text-[#05271d] !border-emerald-300':'text-emerald-50 hover:bg-white/10'}">${safe(x.m)} <span class="opacity-70">${x.total<0?'−':'+'}${money(Math.abs(x.total))}</span></button>`).join('')||'<span class="text-xs text-emerald-100/50">No payment activity yet</span>';}
+function filtered(){const q=$('searchInput').value.trim().toLowerCase(),type=$('typeFilter').value,method=$('methodFilter').value;return transactions.filter(t=>(type==='All'||t.type===type)&&(method==='All'||t.method===method)&&(activeMethod==='All'||t.method===activeMethod)&&(!q||(t.description+' '+t.category+' '+t.method).toLowerCase().includes(q))).sort((a,b)=>b.createdAt-a.createdAt);}
+function renderTransactions(){const list=filtered();$('visibleCount').textContent=list.length+' of '+transactions.length+' records';$('transactionList').innerHTML=list.map(t=>{const badge=BADGES[t.category]||t.category.slice(0,2).toUpperCase();const date=new Date(t.createdAt).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});return `<article class="tx flex items-center gap-3 rounded-xl bg-[#0a1d16] border border-white/5 p-3" data-id="${safe(t.id)}"><div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-500/10 border border-emerald-400/10 grid place-items-center text-xs font-bold text-emerald-300">${safe(badge)}</div><div class="min-w-0 flex-1"><div class="flex items-center gap-2 min-w-0"><p class="font-semibold text-sm truncate">${safe(t.description)}</p><span class="pill !px-2 !py-1 !text-[9px] ${METHOD_CLASS[t.method]||METHOD_CLASS.Other}">${safe(t.method)}</span></div><p class="text-[10px] text-slate-500 mt-1">${safe(t.category)} · ${date}</p></div><div class="text-right shrink-0"><p class="font-bold text-sm ${t.type==='Income'?'text-emerald-300':'text-slate-100'}">${t.type==='Income'?'+':'−'}${money(t.amount)}</p><button class="delete-btn text-[11px] text-rose-300/70 hover:text-rose-200 mt-1" data-delete="${safe(t.id)}" aria-label="Delete transaction">× Delete</button></div></article>`;}).join('');$('emptyState').classList.toggle('hidden',list.length!==0);}
+function addTransaction(data){const t={id:uid(),type:data.type,description:data.description.trim(),amount:Number(data.amount),method:data.method,category:data.category,createdAt:Date.now()};transactions.push(t);save();render();toast((data.type==='Income'?'Income':'Expense')+' added');}
+function render(){renderSummary();renderTransactions();}
+function openModal(content){$('modalContent').innerHTML=content;$('modalBackdrop').classList.add('open');$('modalBackdrop').setAttribute('aria-hidden','false');}
+function closeModal(){$('modalBackdrop').classList.remove('open');$('modalBackdrop').setAttribute('aria-hidden','true');}
+function modalHeader(title,sub=''){return `<div class="flex items-start justify-between gap-4 mb-5"><div><h3 class="text-xl font-bold">${title}</h3>${sub?`<p class="text-xs text-slate-400 mt-1">${sub}</p>`:''}</div><button id="modalClose" class="text-slate-400 hover:text-white text-2xl leading-none" aria-label="Close">×</button></div>`;}
+function openCustomCategory(){openModal(`${modalHeader('New category','Create a category that fits your spending')}<form id="customForm" class="space-y-4"><div><label class="text-xs text-slate-400 block mb-2">Category name</label><input id="customName" class="field" maxlength="24" placeholder="e.g. Books" required></div><div class="flex justify-end gap-2"><button type="button" class="btn btn-muted" id="cancelModal">Cancel</button><button class="btn btn-primary">Save category</button></div></form>`);}
+function openClear(){openModal(`${modalHeader('Clear all transactions?','This action removes every transaction saved in this browser.')}<div class="rounded-xl bg-rose-400/10 border border-rose-300/20 p-3 text-sm text-rose-100">This cannot be undone unless you have a JSON backup.</div><div class="flex justify-end gap-2 mt-5"><button id="cancelModal" class="btn btn-muted">Cancel</button><button id="confirmClear" class="btn bg-rose-500 text-white">Clear all</button></div>`);}
+function csvDownload(){const rows=[['Date','Type','Description','Amount INR','Paid From','Category'],...transactions.map(t=>[new Date(t.createdAt).toISOString(),t.type,t.description,t.amount,t.method,t.category])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');downloadBlob('\ufeff'+csv,'expense-tracker.csv','text/csv;charset=utf-8');}
+function downloadBlob(data,name,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function openBackup(){openModal(`${modalHeader('Backup & restore','Export your records or restore a previous backup')}<div class="space-y-3"><button id="csvBtn" class="w-full text-left p-4 rounded-xl bg-[#0a1d16] border border-white/5 hover:border-emerald-400/40"><p class="font-semibold text-sm">Download CSV Spreadsheet</p><p class="text-xs text-slate-400 mt-1">Open your transactions in Excel or Google Sheets</p></button><button id="jsonBtn" class="w-full text-left p-4 rounded-xl bg-[#0a1d16] border border-white/5 hover:border-emerald-400/40"><p class="font-semibold text-sm">Download JSON Backup</p><p class="text-xs text-slate-400 mt-1">Includes transactions and custom categories</p></button><div class="p-4 rounded-xl bg-[#0a1d16] border border-white/5"><p class="font-semibold text-sm">Restore from JSON Backup</p><p class="text-xs text-slate-400 mt-1 mb-3">Restoring replaces the current records.</p><input id="restoreFile" type="file" accept=".json,application/json" class="block w-full text-xs text-slate-400 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-500 file:px-3 file:py-2 file:font-semibold file:text-[#04271d]"></div></div><p class="text-[11px] text-slate-500 mt-4">Backups may contain personal financial information. Store them securely.</p>`);}
+function openCoach(){chatHistory=[];openModal(`${modalHeader('Ask Coach','A local assistant that analyses only your saved transactions')}<div id="chatMessages" class="space-y-3 h-64 overflow-y-auto pr-1 mb-4"><div class="chat-bubble chat-bot">Hi! I can help you understand your logged income and expenses. Try one of the prompts below.</div></div><div class="flex flex-wrap gap-2 mb-4"><button class="suggestion pill">Where can I cut ₹2,000?</button><button class="suggestion pill">Top spending category?</button><button class="suggestion pill">Payment method breakdown</button></div><form id="chatForm" class="flex gap-2"><input id="chatInput" class="field !py-3 text-sm" placeholder="Ask about your transactions…" maxlength="220" required><button class="btn btn-primary !px-4">Send</button></form><p class="text-[10px] text-slate-500 mt-3">Answers are generated locally from your entries; no AI service or network request is used.</p>`);}
+function coachAnswer(q){const low=q.toLowerCase(),expenses=transactions.filter(t=>t.type==='Expense'),income=transactions.filter(t=>t.type==='Income'),spent=expenses.reduce((a,t)=>a+t.amount,0);if(!transactions.length)return 'You have no transactions saved yet. Add a few income and expense entries, then ask me again.';if(low.includes('top')||low.includes('category')){const map={};expenses.forEach(t=>map[t.category]=(map[t.category]||0)+t.amount);const top=Object.entries(map).sort((a,b)=>b[1]-a[1])[0];return top?`Your top spending category is ${top[0]} at ${money(top[1])}, which is ${spent?((top[1]/spent)*100).toFixed(1):0}% of your recorded expenses.`:'There are no expense entries yet, so I cannot rank spending categories.';}if(low.includes('method')||low.includes('payment')||low.includes('paid from')){const map={};transactions.forEach(t=>{map[t.method]=(map[t.method]||0)+(t.type==='Expense'?t.amount:-t.amount)});const lines=Object.entries(map).sort((a,b)=>b[1]-a[1]).map(([m,v])=>`${m}: ${money(Math.abs(v))} ${v>=0?'net outflow':'net inflow'}`);return 'Payment method totals (income is subtracted from expenses): '+lines.join('; ')+'.';}if(low.includes('cut')||low.includes('save')||low.includes('2000')||low.includes('reduce')){const map={};expenses.forEach(t=>map[t.category]=(map[t.category]||0)+t.amount);const ranked=Object.entries(map).sort((a,b)=>b[1]-a[1]);if(!ranked.length)return 'You have no recorded expenses yet. Start logging expenses to identify possible savings.';let remaining=2000,ideas=[];for(const [cat,val] of ranked){if(remaining<=0)break;const target=Math.min(val,remaining);ideas.push(`${cat} (${money(val)} recorded; review up to ${money(target)})`);remaining-=target;}return `To look for ₹2,000 in savings, start by reviewing your largest categories: ${ideas.join('; ')}. This is a review target, not a guarantee—keep essentials and commitments in mind.`;}if(low.includes('income'))return `You have ${money(income.reduce((a,t)=>a+t.amount,0))} in recorded income across ${income.length} income entries. Your recorded expenses total ${money(spent)}.`;if(low.includes('total')||low.includes('balance')||low.includes('summary')){const t=totals();return `Your recorded summary: income ${money(t.income)}, expenses ${money(t.spent)}, net balance ${money(t.net)} across ${transactions.length} entries.`;}return 'I can analyse your top spending category, payment method breakdown, income, total balance, or places to review for savings. Try asking one of those.';}
+function appendChat(textValue,who){const wrap=document.createElement('div');wrap.className='chat-bubble '+(who==='user'?'chat-user':'chat-bot');wrap.textContent=textValue;$('chatMessages').appendChild(wrap);$('chatMessages').scrollTop=$('chatMessages').scrollHeight;}
+function showIntro(){const s=$('splash');s.classList.remove('hide');$('enterBtn').classList.add('opacity-0','pointer-events-none');$('enterBtn').classList.remove('opacity-100');$('app').classList.add('opacity-0');setTimeout(()=>{$('enterBtn').classList.remove('opacity-0','pointer-events-none');$('enterBtn').classList.add('opacity-100');},2250);}
+$('enterBtn').addEventListener('click',()=>{$('splash').classList.add('hide');$('app').classList.remove('opacity-0');});
+$('introBtn').addEventListener('click',showIntro);
+$('backupBtn').addEventListener('click',openBackup);$('coachBtn').addEventListener('click',openCoach);
+$('expenseTab').addEventListener('click',()=>setType('Expense'));$('incomeTab').addEventListener('click',()=>setType('Income'));
+$('transactionForm').addEventListener('submit',e=>{e.preventDefault();const description=$('description').value.trim(),amount=Number($('amount').value);if(!description||!Number.isFinite(amount)||amount<=0){toast('Enter a description and a valid amount.','error');return;}addTransaction({type:entryType,description,amount,method:$('method').value,category:$('category').value});$('transactionForm').reset();$('method').value='Cash';renderCategories();setType(entryType);});
+$('customCatBtn').addEventListener('click',openCustomCategory);
+$('quick-tile');
+document.querySelectorAll('.quick-tile').forEach(b=>b.addEventListener('click',()=>addTransaction({type:'Expense',description:b.dataset.desc,amount:b.dataset.amount,method:b.dataset.method,category:b.dataset.category})));
+$('transactionList').addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(!b)return;const article=b.closest('.tx');article.classList.add('removing');const id=b.dataset.delete;setTimeout(()=>{transactions=transactions.filter(t=>t.id!==id);save();render();toast('Transaction deleted');},240);});
+$('methodChips').addEventListener('click',e=>{const b=e.target.closest('[data-method-chip]');if(!b)return;activeMethod=activeMethod===b.dataset.methodChip?'All':b.dataset.methodChip;render();});
+['searchInput','typeFilter','methodFilter'].forEach(id=>$(id).addEventListener(id==='searchInput'?'input':'change',renderTransactions));
+$('resetFilters').addEventListener('click',()=>{$('searchInput').value='';$('typeFilter').value='All';$('methodFilter').value='All';activeMethod='All';render();});
+$('clearBtn').addEventListener('click',openClear);
+$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal();});
+$('modalContent').addEventListener('click',e=>{if(e.target.closest('#modalClose,#cancelModal'))closeModal();if(e.target.id==='confirmClear'){transactions=[];save();closeModal();render();toast('All transactions cleared');}if(e.target.id==='csvBtn')csvDownload();if(e.target.id==='jsonBtn'){downloadBlob(JSON.stringify({app:'Expense Tracker',version:1,exportedAt:new Date().toISOString(),transactions,customCategories},null,2),'expense-tracker-backup.json','application/json');toast('JSON backup downloaded');}if(e.target.classList.contains('suggestion')){$('chatInput').value=e.target.textContent;$('chatForm').requestSubmit();}});
+$('modalContent').addEventListener('submit',e=>{if(e.target.id==='customForm'){e.preventDefault();const name=$('customName').value.trim();if(!name)return;if(categories().some(c=>c.toLowerCase()===name.toLowerCase())){toast('That category already exists.','error');return;}customCategories.push(name);save();renderCategories();$('category').value=name;closeModal();toast('Custom category saved');}if(e.target.id==='chatForm'){e.preventDefault();const q=$('chatInput').value.trim();if(!q)return;appendChat(q,'user');$('chatInput').value='';const a=coachAnswer(q);setTimeout(()=>appendChat(a,'bot'),120);}});
+$('modalContent').addEventListener('change',e=>{if(e.target.id==='restoreFile'){const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!d||!Array.isArray(d.transactions)||!Array.isArray(d.customCategories))throw new Error('Invalid backup');const tx=d.transactions.filter(validTx);if(tx.length!==d.transactions.length)throw new Error('Invalid transaction data');transactions=tx;customCategories=d.customCategories.filter(x=>typeof x==='string'&&x.trim()).slice(0,50);save();renderCategories();render();closeModal();toast('Backup restored successfully');}catch(err){toast('Invalid backup file. Nothing was changed.','error');}};reader.onerror=()=>toast('Could not read that file.','error');reader.readAsText(file);}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+load();renderCategories();render();setType('Expense');setTimeout(()=>{$('enterBtn').classList.remove('opacity-0','pointer-events-none');$('enterBtn').classList.add('opacity-100');},2250);setTimeout(()=>{if(!$('splash').classList.contains('hide')){$('splash').classList.add('hide');$('app').classList.remove('opacity-0');}},2400);
+})();
+</script>
+</body>
+</html>
